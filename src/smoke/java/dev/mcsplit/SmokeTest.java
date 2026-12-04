@@ -47,7 +47,6 @@ public final class SmokeTest implements ModInitializer {
             manager.join(owner);
             manager.request(owner, new Protocol.Request(1, 3, false));
             check(server.getOverworld().getPlayers().size() == 3, "three world players");
-            // Advance server tick for the request rate limiter.
             next(server, () -> {
                 manager.request(owner, new Protocol.Request(3, 1, false));
                 check(owner.getInventory().getStack(0).isEmpty(), "new inventory must be empty");

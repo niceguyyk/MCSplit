@@ -15,7 +15,6 @@ final class ClientSettings {
             if (json.has("requireLeftAlt")) MCSplitClient.requireLeftAlt = json.get("requireLeftAlt").getAsBoolean();
             if (json.has("showHud")) MCSplitClient.showHud = json.get("showHud").getAsBoolean();
             if (json.has("switchKey")) MCSplitClient.switchKey = Math.clamp(json.get("switchKey").getAsInt(), 32, 348);
-            // Upgrade the old default AltGr + S to Right Alt alone; retain custom keys.
             if (!json.has("requireLeftAlt") && json.has("requireAltGr")) {
                 if (json.get("requireAltGr").getAsBoolean() && MCSplitClient.switchKey == org.lwjgl.glfw.GLFW.GLFW_KEY_S)
                     MCSplitClient.switchKey = org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT;

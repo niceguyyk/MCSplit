@@ -4,7 +4,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-/** Optional integrations are isolated so vanilla installations never link their API classes. */
 public final class EquipmentCompat {
     private static final String KEY = "MCSplitEquipment";
     private static final boolean CURIOS = FabricLoader.getInstance().isModLoaded("curiosfabric");
@@ -13,7 +12,6 @@ public final class EquipmentCompat {
 
     public static void capture(ServerPlayerEntity player, NbtCompound body) {
         NbtCompound equipment = new NbtCompound();
-        // Curios Fabric redirects Accessories' API to its own inventory when both are installed.
         if (CURIOS) equipment.put("curiosfabric", CuriosCompat.capture(player));
         else if (ACCESSORIES) equipment.put("accessories", AccessoriesCompat.capture(player));
         body.put(KEY, equipment);

@@ -54,7 +54,6 @@ public final class SplitManager {
                 } catch (Exception e) { throw new IllegalStateException("Cannot read MCSplit data; original file preserved", e); }
             }
             if (g.slots.isEmpty()) g.slots.add(new Slot(owner.getGameProfile().getName(), BodyState.capture(owner)));
-            // Vanilla playerdata is authoritative for the currently controlled body.
             g.slots.get(g.active).state = BodyState.capture(owner);
             return g;
         });
@@ -126,7 +125,6 @@ public final class SplitManager {
         BodyState.apply(body, slot.state);
         body.setInvulnerable(!g.vulnerable);
         body.getHungerManager().setExhaustion(0);
-        // Register with the world and tracker, without admitting another authenticated account.
         broadcast(PlayerListS2CPacket.entryFromPlayer(List.of(body)));
         world.onPlayerConnected(body);
         slot.entity = body;

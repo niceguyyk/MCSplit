@@ -12,13 +12,12 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.server.world.ServerWorld;
 
-/** A server-owned player body, with no socket and no Mojang session. */
 public final class IdlePlayer extends ServerPlayerEntity {
     public IdlePlayer(MinecraftServer server, ServerWorld world, GameProfile profile) {
         super(server, world, profile, SyncedClientOptions.createDefault());
         networkHandler = new ServerPlayNetworkHandler(server, new SilentConnection(), this,
             ConnectedClientData.createDefault(profile, false)) {
-                @Override public void tick() {} // No keep-alive or movement acknowledgements for idle bodies.
+                @Override public void tick() {}
                 @Override public void sendPacket(Packet<?> packet) {}
             };
     }

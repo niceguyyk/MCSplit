@@ -7,7 +7,6 @@ import net.minecraft.util.Identifier;
 
 public final class Protocol {
     private Protocol() {}
-    // One bounded request format. All authority and validation remain on the server.
     public record Request(int action, int value, boolean vulnerable) implements CustomPayload {
         public static final Id<Request> ID = new Id<>(Identifier.of("mcsplit", "request"));
         public static final PacketCodec<RegistryByteBuf, Request> CODEC = PacketCodec.of(

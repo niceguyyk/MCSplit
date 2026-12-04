@@ -37,12 +37,10 @@ final class AccessoriesCompat {
                 cosmetic.setStack(i, ItemStack.EMPTY);
             }
         }
-        // Run the mod's real lifecycle, including nested accessories, events and attribute removal.
         AccessoriesEventHandler.onLivingEntityTick(player);
     }
 
     static void restore(ServerPlayerEntity player, NbtCompound data) {
-        // A fresh holder prevents absent slots, cosmetics and invalid-item queues leaking across bodies.
         AccessoriesInternals.modifyHolder(player, previous -> new AccessoriesHolderImpl());
         var capability = AccessoriesCapability.get(player);
         if (capability == null) return;

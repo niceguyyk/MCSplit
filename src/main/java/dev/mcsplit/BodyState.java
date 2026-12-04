@@ -11,7 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-/** Player-owned body data; authentication, UUID, permissions and advancements never move. */
 public final class BodyState {
     private static final String[] KEYS = {"Inventory", "EnderItems", "SelectedItemSlot", "Health",
         "AbsorptionAmount", "foodLevel", "foodTickTimer", "foodSaturationLevel", "foodExhaustionLevel",
@@ -52,7 +51,6 @@ public final class BodyState {
         player.teleport(world, pos.getDouble(0), pos.getDouble(1), pos.getDouble(2), rot.getFloat(0), rot.getFloat(1));
         player.setHeadYaw(rot.getFloat(0));
         dev.mcsplit.compat.EquipmentCompat.restore(player, body);
-        // Equipment may raise maximum health; restore health after its modifiers are installed.
         player.setHealth(body.getFloat("Health"));
         player.currentScreenHandler.sendContentUpdates();
         player.playerScreenHandler.syncState();

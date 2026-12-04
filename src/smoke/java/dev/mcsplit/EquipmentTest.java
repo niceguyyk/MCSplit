@@ -19,7 +19,7 @@ final class EquipmentTest {
     static void equip(ServerPlayerEntity player, Item functional, Item cosmetic) {
         if (curios()) {
             var handler = dev.arakiel.curiosfabric.api.CuriosApi.getCuriosInventory(player).orElseThrow();
-            if (handler.getCurios().isEmpty()) handler.reset(); // The synthetic test player has no join handshake.
+            if (handler.getCurios().isEmpty()) handler.reset();
             var container = handler.getStacksHandler("mcsplit_test").orElseThrow();
             container.getStacks().setStackInSlot(0, marked(functional));
             container.getCosmeticStacks().setStackInSlot(0, marked(cosmetic));

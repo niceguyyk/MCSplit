@@ -1,4 +1,3 @@
-"""Assemble a distribution and complete source archive using only the standard library."""
 from pathlib import Path
 import hashlib
 import json
