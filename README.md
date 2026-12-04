@@ -1,5 +1,7 @@
 # MCSplit
 
+<img src="icon.png" alt="MCSplit icon" width="128">
+
 **Version 1.0.0 · Minecraft 1.21.1 · Fabric · Author: O_O**
 
 Control up to 8 persistent player bodies with one Minecraft account. Switch instantly with Right Alt, keep separate inventories, positions and equipment, and configure everything from the pause menu. Supports Accessories and Curios Fabric. Multiplayer servers need the mod too.

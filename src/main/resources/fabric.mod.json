@@ -5,6 +5,7 @@
   "name": "MCSplit",
   "description": "Control up to 8 persistent player bodies with one account. Switch instantly with Right Alt, keep separate inventories and positions, and use Accessories or Curios Fabric equipment. Requires Fabric 1.21.1 and server-side installation for multiplayer.",
   "authors": ["O_O"],
+  "icon": "assets/mcsplit/icon.png",
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
