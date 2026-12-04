@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.mcsplit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": ["GameMenuScreenMixin", "KeyboardMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

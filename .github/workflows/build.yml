@@ -1,0 +1,86 @@
+name: Build, test and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: vanilla
+            flags: ''
+          - name: accessories
+            flags: '-PcompatAccessories'
+          - name: curios
+            flags: '-PcompatCurios'
+          - name: both
+            flags: '-PcompatAccessories -PcompatCurios'
+    name: Server tests (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+          cache: gradle
+      - name: Prepare isolated test server
+        run: |
+          mkdir -p run-smoke
+          printf 'eula=true\n' > run-smoke/eula.txt
+          printf 'server-port=25579\nview-distance=3\nsimulation-distance=3\n' > run-smoke/server.properties
+      - name: Build and verify
+        env:
+          TEST_FLAGS: ${{ matrix.flags }}
+        run: |
+          read -r -a flags <<< "$TEST_FLAGS"
+          bash gradlew build runSmokeServer --no-daemon "-Porg.gradle.java.installations.paths=$JAVA_HOME_21_X64,$JAVA_HOME_25_X64" "${flags[@]}"
+          test "$(head -c 5 run-smoke/smoke-result.txt)" = 'PASS:'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-${{ matrix.name }}
+          path: |
+            run-smoke/smoke-result.txt
+            run-smoke/logs/latest.log
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+          cache: gradle
+      - name: Verify tag and build release
+        run: |
+          version=$(sed -n "s/^version = '\([^']*\)'/\1/p" build.gradle)
+          test "$GITHUB_REF_NAME" = "v$version"
+          bash gradlew build --no-daemon "-Porg.gradle.java.installations.paths=$JAVA_HOME_21_X64,$JAVA_HOME_25_X64"
+          python scripts/package_release.py
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.jar release/*.zip release/*-SHA256SUMS.txt --verify-tag --title "MCSplit $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md

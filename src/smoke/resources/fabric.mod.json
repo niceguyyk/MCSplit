@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "mcsplit-smoke",
+  "version": "1.0.0",
+  "name": "MCSplit test harness",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.mcsplit.SmokeTest"] }
+}

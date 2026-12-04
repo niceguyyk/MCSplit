@@ -1,0 +1,57 @@
+"""Assemble a distribution and complete source archive using only the standard library."""
+from pathlib import Path
+import hashlib
+import json
+import re
+import shutil
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = re.search(r"^version = '([^']+)'", (ROOT / "build.gradle").read_text(), re.M)[1]
+NAME = f"MCSplit-{VERSION}-fabric-1.21.1"
+OUT = ROOT / "release"
+DIST = OUT / NAME
+MOD = ROOT / "build" / "libs" / f"mcsplit-{VERSION}.jar"
+SOURCES = ROOT / "build" / "libs" / f"mcsplit-{VERSION}-sources.jar"
+
+with zipfile.ZipFile(MOD) as jar:
+    metadata = json.loads(jar.read("fabric.mod.json"))
+    assert metadata["version"] == VERSION
+    assert metadata["authors"] == ["O_O"]
+    assert not any("SmokeTest" in p or "EquipmentTest" in p for p in jar.namelist())
+    assert b"method_20543" in jar.read("dev/mcsplit/mixin/GameMenuScreenMixin.class")
+    assert b"method_1466" in jar.read("dev/mcsplit/mixin/KeyboardMixin.class")
+
+(DIST / "mods").mkdir(parents=True, exist_ok=True)
+shutil.copy2(MOD, DIST / "mods" / MOD.name)
+for name in ["README.md", "README.de.md", "LICENSE", "RELEASE_NOTES.md"]:
+    shutil.copy2(ROOT / name, DIST / name)
+
+distribution = OUT / f"{NAME}.zip"
+with zipfile.ZipFile(distribution, "w", zipfile.ZIP_DEFLATED) as archive:
+    for path in sorted(DIST.rglob("*")):
+        if path.is_file():
+            archive.write(path, path.relative_to(OUT))
+
+source_archive = OUT / f"MCSplit-{VERSION}-source.zip"
+source_files = []
+for folder in ["src", "gradle", "scripts", ".github"]:
+    source_files.extend(p for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+source_files.extend(ROOT / name for name in [
+    ".gitignore", ".gitattributes", "build.gradle", "settings.gradle", "gradle.properties",
+    "gradlew", "gradlew.bat", "build.ps1", "README.md", "README.de.md", "LICENSE", "RELEASE_NOTES.md",
+])
+with zipfile.ZipFile(source_archive, "w", zipfile.ZIP_DEFLATED) as archive:
+    for path in sorted(source_files):
+        archive.write(path, Path(f"MCSplit-{VERSION}") / path.relative_to(ROOT))
+
+shutil.copy2(MOD, OUT / MOD.name)
+shutil.copy2(SOURCES, OUT / SOURCES.name)
+assets = [OUT / MOD.name, OUT / SOURCES.name, distribution, source_archive]
+checksums = OUT / f"MCSplit-{VERSION}-SHA256SUMS.txt"
+checksums.write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name + "\n" for p in assets), encoding="utf-8")
+for path in [distribution, source_archive]:
+    with zipfile.ZipFile(path) as archive:
+        assert archive.testzip() is None
+for path in [*assets, checksums]:
+    print(path)

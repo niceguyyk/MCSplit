@@ -1,0 +1,78 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.18.4'
+    id 'maven-publish'
+}
+
+version = '1.0.0'
+group = 'dev.mcsplit'
+base { archivesName = 'mcsplit' }
+repositories {
+    mavenCentral()
+    maven { url = 'https://api.modrinth.com/maven' }
+    maven { url = 'https://maven.wispforest.io/releases/' }
+    maven { url = 'https://www.cursemaven.com' }
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
+    modCompileOnly 'maven.modrinth:accessories:YZ9RWTNl'
+    modCompileOnly 'maven.modrinth:owo-lib:0.12.15.4+1.21'
+    compileOnly 'io.wispforest:endec:0.1.5.1'
+    modCompileOnly 'curse.maven:curios-refabric-1744393:9786652'
+    modCompileOnly 'curse.maven:geminilib-1758873:9786101'
+    if (project.hasProperty('compatAccessories')) {
+        runtimeOnly 'io.wispforest:endec:0.1.5.1'
+        runtimeOnly 'io.wispforest.endec:netty:0.1.2'
+        runtimeOnly 'io.wispforest.endec:gson:0.1.3.1'
+        runtimeOnly 'io.wispforest.endec:jankson:0.1.3.1'
+        runtimeOnly 'blue.endless:jankson:1.2.2'
+        modRuntimeOnly 'maven.modrinth:accessories:YZ9RWTNl'
+        modRuntimeOnly 'maven.modrinth:owo-lib:0.12.15.4+1.21'
+    }
+    if (project.hasProperty('compatCurios')) {
+        runtimeOnly 'com.electronwill.night-config:core:3.8.0'
+        runtimeOnly 'com.electronwill.night-config:toml:3.8.0'
+        modRuntimeOnly 'curse.maven:curios-refabric-1744393:9786652'
+        modRuntimeOnly 'curse.maven:geminilib-1758873:9786101'
+    }
+}
+loom {
+    splitEnvironmentSourceSets()
+    mods { mcsplit { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+    runs {
+        client {
+            if (project.hasProperty('uiTest')) {
+                programArgs '--quickPlaySingleplayer', 'MCSplitTest', '--width', '1100', '--height', '760'
+            }
+        }
+    }
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+java { withSourcesJar(); toolchain.languageVersion = JavaLanguageVersion.of(21) }
+jar { from('LICENSE') { rename { "LICENSE_mcsplit" } } }
+
+sourceSets {
+    smoke {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+loom {
+    runs {
+        smokeServer {
+            server()
+            name 'MCSplit integration tests'
+            source sourceSets.smoke
+            runDir 'run-smoke'
+            vmArg '-Dmcsplit.smoke=true'
+            programArg 'nogui'
+        }
+    }
+    mods { smoke { sourceSet sourceSets.smoke } }
+}
