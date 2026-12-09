@@ -4,5 +4,12 @@
   "version": "1.0.0",
   "name": "MCSplit test harness",
   "environment": "server",
-  "entrypoints": { "main": ["dev.mcsplit.SmokeTest"] }
+  "entrypoints": {
+    "main": [
+      "dev.mcsplit.SmokeTest"
+    ]
+  },
+  "mixins": [
+    "mcsplit-smoke.mixins.json"
+  ]
 }

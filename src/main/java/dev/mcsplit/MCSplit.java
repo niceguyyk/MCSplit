@@ -12,8 +12,6 @@ public final class MCSplit implements ModInitializer {
     private static SplitManager manager;
     public static SplitManager manager() { return manager; }
     @Override public void onInitialize() {
-        PayloadTypeRegistry.playC2S().register(Protocol.Request.ID, Protocol.Request.CODEC);
-        PayloadTypeRegistry.playS2C().register(Protocol.Status.ID, Protocol.Status.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> manager = new SplitManager(server));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> manager.saveAll());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> manager = null);
@@ -21,6 +19,9 @@ public final class MCSplit implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> manager.join(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> manager.leave(handler.player));
         ServerPlayNetworking.registerGlobalReceiver(Protocol.Request.ID,
-            (payload, context) -> context.server().execute(() -> manager.request(context.player(), payload)));
+            (server, player, handler, buffer, sender) -> {
+                Protocol.Request request = Protocol.Request.read(buffer);
+                server.execute(() -> manager.request(player, request));
+            });
     }
 }

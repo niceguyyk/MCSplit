@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.mcsplit.smoke",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PlayerManagerAccessor"
+  ]
+}

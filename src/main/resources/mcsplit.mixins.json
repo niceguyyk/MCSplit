@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "dev.mcsplit.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "plugin": "dev.mcsplit.mixin.OptionalMixinPlugin",
   "mixins": ["TrinketsCacheAccessor"],
   "client": ["GameMenuScreenMixin", "KeyboardMixin"],

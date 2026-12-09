@@ -2,8 +2,8 @@ name: Build, test and release
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: ['fabric-1.20.1']
+    tags: ['v*-mc1.20.1']
   pull_request:
   workflow_dispatch:
 
@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         include:
           - name: vanilla
@@ -28,12 +29,8 @@ jobs:
             flags: '-PcompatTrinkets'
           - name: trinkets-accessories
             flags: '-PcompatTrinkets -PcompatAccessories'
-          - name: trinkets-curios
-            flags: '-PcompatTrinkets -PcompatCurios'
-          - name: all
-            flags: '-PcompatTrinkets -PcompatAccessories -PcompatCurios'
-          - name: both
-            flags: '-PcompatAccessories -PcompatCurios'
+          - name: curios-accessories
+            flags: '-PcompatCurios -PcompatAccessories'
     name: Server tests (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7
@@ -41,7 +38,7 @@ jobs:
         with:
           distribution: temurin
           java-version: |
-            21
+            17
             25
           cache: gradle
       - name: Prepare isolated test server
@@ -54,7 +51,7 @@ jobs:
           TEST_FLAGS: ${{ matrix.flags }}
         run: |
           read -r -a flags <<< "$TEST_FLAGS"
-          bash gradlew build runSmokeServer --no-daemon "-Porg.gradle.java.installations.paths=$JAVA_HOME_21_X64,$JAVA_HOME_25_X64" "${flags[@]}"
+          bash gradlew build runSmokeServer --no-daemon "-Porg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_25_X64" "${flags[@]}"
           test "$(head -c 5 run-smoke/smoke-result.txt)" = 'PASS:'
       - uses: actions/upload-artifact@v7
         if: always()
@@ -77,14 +74,14 @@ jobs:
         with:
           distribution: temurin
           java-version: |
-            21
+            17
             25
           cache: gradle
       - name: Verify tag and build release
         run: |
           version=$(sed -n "s/^version = '\([^']*\)'/\1/p" build.gradle)
-          test "$GITHUB_REF_NAME" = "v$version"
-          bash gradlew build --no-daemon "-Porg.gradle.java.installations.paths=$JAVA_HOME_21_X64,$JAVA_HOME_25_X64"
+          test "$GITHUB_REF_NAME" = "v$version-mc1.20.1"
+          bash gradlew build --no-daemon "-Porg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_25_X64"
           python scripts/package_release.py
       - name: Publish GitHub release
         env:

@@ -7,14 +7,13 @@ import io.wispforest.accessories.impl.AccessoriesEventHandler;
 import io.wispforest.accessories.impl.AccessoriesHolderImpl;
 import io.wispforest.accessories.networking.client.SyncEntireContainer;
 import io.wispforest.endec.SerializationContext;
-import io.wispforest.owo.serialization.RegistriesAttribute;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 final class AccessoriesCompat {
     private static SerializationContext context(ServerPlayerEntity player) {
-        return SerializationContext.attributes(RegistriesAttribute.of(player.getRegistryManager()));
+        return SerializationContext.empty();
     }
 
     static NbtCompound capture(ServerPlayerEntity player) {
@@ -49,6 +48,8 @@ final class AccessoriesCompat {
         holder.read(new NbtMapCarrier(data.copy()), context(player));
         holder.init(capability);
         AccessoriesEventHandler.onLivingEntityTick(player);
-        SyncEntireContainer.syncToAllTrackingAndSelf(player);
+        var carrier = NbtMapCarrier.of();
+        holder.write(carrier, context(player));
+        AccessoriesInternals.getNetworkHandler().sendToTrackingAndSelf(player, new SyncEntireContainer(player.getId(), carrier));
     }
 }

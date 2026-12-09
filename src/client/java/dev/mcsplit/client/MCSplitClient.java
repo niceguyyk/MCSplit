@@ -20,14 +20,17 @@ public final class MCSplitClient implements ClientModInitializer {
     public static int switchKey = GLFW.GLFW_KEY_RIGHT_ALT;
     @Override public void onInitializeClient() {
         ClientSettings.load();
-        ClientPlayNetworking.registerGlobalReceiver(Protocol.Status.ID, (payload, context) -> context.client().execute(() -> {
-            var json = JsonParser.parseString(payload.json()).getAsJsonObject();
+        ClientPlayNetworking.registerGlobalReceiver(Protocol.Status.ID, (client, handler, buffer, sender) -> {
+            String payload = buffer.readString(16384);
+            client.execute(() -> {
+            var json = JsonParser.parseString(payload).getAsJsonObject();
             count = json.get("count").getAsInt(); active = json.get("active").getAsInt();
             vulnerable = json.get("vulnerable").getAsBoolean(); message = json.get("message").getAsString();
             List<String> received = new ArrayList<>();
             json.getAsJsonArray("names").forEach(n -> received.add(n.getAsString())); names = List.copyOf(received);
-            if (context.client().currentScreen instanceof SplitScreen screen) screen.received();
-        }));
+            if (client.currentScreen instanceof SplitScreen screen) screen.received();
+            });
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { count = 1; active = 0; names = List.of("Player"); message = "Waiting for the server..."; });
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((draw, tick) -> {
             MinecraftClient client = MinecraftClient.getInstance();
@@ -44,5 +47,5 @@ public final class MCSplitClient implements ClientModInitializer {
         if (switchKey == GLFW.GLFW_KEY_LEFT_ALT) return "Left Alt";
         return InputUtil.fromKeyCode(switchKey, 0).getLocalizedText().getString();
     }
-    public static void send(int action, int value, boolean damage) { if (supported()) ClientPlayNetworking.send(new Protocol.Request(action, value, damage)); }
+    public static void send(int action, int value, boolean damage) { if (supported()) ClientPlayNetworking.send(Protocol.Request.ID, new Protocol.Request(action, value, damage).buffer()); }
 }

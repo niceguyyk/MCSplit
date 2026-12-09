@@ -14,8 +14,8 @@ import net.minecraft.util.math.Vec3d;
 public final class BodyState {
     private static final String[] KEYS = {"Inventory", "EnderItems", "SelectedItemSlot", "Health",
         "AbsorptionAmount", "foodLevel", "foodTickTimer", "foodSaturationLevel", "foodExhaustionLevel",
-        "XpP", "XpLevel", "XpTotal", "XpSeed", "active_effects", "Fire", "Air", "FallDistance",
-        "HurtTime", "DeathTime", "HurtByTimestamp", "attributes",
+        "XpP", "XpLevel", "XpTotal", "XpSeed", "ActiveEffects", "Fire", "Air", "FallDistance",
+        "HurtTime", "DeathTime", "HurtByTimestamp", "Attributes",
         "SpawnX", "SpawnY", "SpawnZ", "SpawnAngle", "SpawnDimension", "SpawnForced"};
     public static NbtCompound capture(ServerPlayerEntity player) {
         NbtCompound nbt = new NbtCompound();
@@ -59,6 +59,6 @@ public final class BodyState {
         player.networkHandler.sendPacket(new ExperienceBarUpdateS2CPacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
         player.networkHandler.sendPacket(new UpdateSelectedSlotS2CPacket(player.getInventory().selectedSlot));
         for (var effect : player.getStatusEffects())
-            player.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(player.getId(), effect, false));
+            player.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(player.getId(), effect));
     }
 }
