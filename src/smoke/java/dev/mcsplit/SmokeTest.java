@@ -8,8 +8,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
-import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
@@ -26,13 +24,14 @@ public final class SmokeTest implements ModInitializer {
     private void run(MinecraftServer server) {
         try {
             var profile = new GameProfile(UUID.randomUUID(), "SmokeOwner");
-            ServerPlayerEntity owner = new ServerPlayerEntity(server, server.getOverworld(), profile, SyncedClientOptions.createDefault());
-            owner.networkHandler = new ServerPlayNetworkHandler(server, new IdlePlayer.SilentConnection(), owner, ConnectedClientData.createDefault(profile, false)) {
+            ServerPlayerEntity owner = new ServerPlayerEntity(server, server.getOverworld(), profile);
+            owner.networkHandler = new ServerPlayNetworkHandler(server, new IdlePlayer.SilentConnection(), owner) {
                 @Override public void tick() {}
                 @Override public void sendPacket(Packet<?> packet) {}
             };
             owner.refreshPositionAndAngles(0.5, 100, 0.5, 0, 0);
             server.getPlayerManager().getPlayerList().add(owner);
+            ((dev.mcsplit.smoke.PlayerManagerAccessor) server.getPlayerManager()).mcsplit$getPlayers().put(owner.getUuid(), owner);
             server.getOverworld().onPlayerConnected(owner);
             SplitManager manager = MCSplit.manager();
             owner.getInventory().setStack(0, new ItemStack(Items.DIAMOND, 7));
@@ -43,7 +42,7 @@ public final class SmokeTest implements ModInitializer {
             EquipmentTest.equip(owner, Items.DIAMOND, Items.EMERALD);
             EquipmentTest.check(owner, Items.DIAMOND, Items.EMERALD);
             NbtCompound legacy = BodyState.capture(owner);
-            legacy.remove("MCSplitEquipment");
+            if (!EquipmentTest.curios()) legacy.remove("MCSplitEquipment");
             BodyState.apply(owner, legacy);
             EquipmentTest.check(owner, Items.DIAMOND, Items.EMERALD);
             manager.join(owner);
@@ -78,12 +77,32 @@ public final class SmokeTest implements ModInitializer {
                         check(owner.getServerWorld() == server.getWorld(World.NETHER), "second body dimension persisted");
                         EquipmentTest.check(owner, Items.GOLD_INGOT, Items.IRON_INGOT);
                         owner.onTeleportationDone();
+                        var idle = server.getOverworld().getPlayers().stream().filter(p -> p instanceof IdlePlayer).findFirst().orElseThrow();
+                        int oldId = idle.getId();
+                        var respawnBlock = new net.minecraft.util.math.BlockPos(4, 100, 4);
+                        server.getOverworld().setBlockState(respawnBlock.down(), net.minecraft.block.Blocks.STONE.getDefaultState());
+                        server.getOverworld().setBlockState(respawnBlock, net.minecraft.block.Blocks.AIR.getDefaultState());
+                        server.getOverworld().setBlockState(respawnBlock.up(), net.minecraft.block.Blocks.AIR.getDefaultState());
+                        idle.setSpawnPoint(World.OVERWORLD, new net.minecraft.util.math.BlockPos(4, 100, 4), 45, true, false);
+                        idle.getInventory().setStack(5, new ItemStack(Items.REDSTONE, 2));
+                        idle.getEnderChestInventory().setStack(5, new ItemStack(Items.LAPIS_LAZULI, 3));
+                        server.getOverworld().getGameRules().get(net.minecraft.world.GameRules.KEEP_INVENTORY).set(true, server);
+                        idle.setHealth(0); idle.deathTime = 19;
+                        next(server, () -> {
+                        var respawned = server.getOverworld().getPlayers().stream().filter(p -> p instanceof IdlePlayer && p.getUuid().equals(idle.getUuid())).findFirst().orElseThrow();
+                        check(respawned.getId() != oldId && respawned.isAlive(), "idle body respawned");
+                        check(respawned.getInventory().getStack(5).isOf(Items.REDSTONE), "respawn honors keepInventory");
+                        check(respawned.getEnderChestInventory().getStack(5).getCount() == 3, "respawn keeps ender chest");
+                        check(respawned.getSpawnPointPosition().equals(new net.minecraft.util.math.BlockPos(4, 100, 4)), "respawn point preserved");
+                        server.getOverworld().getGameRules().get(net.minecraft.world.GameRules.KEEP_INVENTORY).set(false, server);
                         manager.leave(owner);
+                        ((dev.mcsplit.smoke.PlayerManagerAccessor) server.getPlayerManager()).mcsplit$getPlayers().remove(owner.getUuid());
                         server.getPlayerManager().getPlayerList().remove(owner);
                         owner.getServerWorld().removePlayer(owner, net.minecraft.entity.Entity.RemovalReason.DISCARDED);
-                        Files.writeString(java.nio.file.Path.of("smoke-result.txt"), "PASS: world entities, inventory isolation, ender chests, health, hunger, experience, dimension switching, persistence, logout cleanup; equipment backend=" + (EquipmentTest.curios() ? "Curios Fabric" : EquipmentTest.accessories() ? "Accessories" : "none") + (EquipmentTest.trinkets() ? " + Trinkets" : "") + " (functional/cosmetic slots, item components, render flags, empty bodies, save/reload)\n");
+                        Files.writeString(java.nio.file.Path.of("smoke-result.txt"), "PASS: world entities, inventory isolation, ender chests, health, hunger, experience, dimension switching, persistence, idle respawn, keepInventory, respawn points, logout cleanup; equipment backend=" + (EquipmentTest.curios() ? "Curios Fabric" : EquipmentTest.accessories() ? "Accessories" : "none") + (EquipmentTest.trinkets() ? " + Trinkets" : "") + " (functional/cosmetic slots, item NBT, render flags, empty bodies, save/reload)\n");
                         System.out.println("MCSPLIT_SMOKE_PASS");
                         server.stop(false);
+                        });
                     });
                 });
             });

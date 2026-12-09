@@ -3,7 +3,7 @@
   "id": "mcsplit",
   "version": "${version}",
   "name": "MCSplit",
-  "description": "Control up to 8 persistent player bodies with one account. Switch instantly with Right Alt, keep separate inventories and positions, and use Accessories, Curios Fabric or Trinkets equipment. Requires Fabric 1.21.1 and server-side installation for multiplayer.",
+  "description": "Control up to 8 persistent player bodies with one account. Switch instantly with Right Alt, keep separate inventories and positions, and use Accessories, Curios Fabric or Trinkets equipment. Requires Fabric 1.20.1 and server-side installation for multiplayer.",
   "authors": ["O_O"],
   "icon": "assets/mcsplit/icon.png",
   "license": "MIT",
@@ -13,5 +13,5 @@
     "client": ["dev.mcsplit.client.MCSplitClient"]
   },
   "mixins": ["mcsplit.mixins.json"],
-  "depends": { "fabricloader": ">=0.16.14", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+  "depends": { "fabricloader": ">=0.16.14", "minecraft": "1.20.1", "java": ">=17", "fabric-api": "*" }
 }

@@ -12,7 +12,7 @@ public final class OptionalMixinPlugin implements IMixinConfigPlugin {
     public String getRefMapperConfig() { return null; }
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         return !mixinClassName.endsWith("TrinketsCacheAccessor") ||
-            !FabricLoader.getInstance().isModLoaded("curiosfabric") && FabricLoader.getInstance().isModLoaded("trinkets") && !FabricLoader.getInstance().isModLoaded("tclayer");
+            FabricLoader.getInstance().isModLoaded("trinkets") && !FabricLoader.getInstance().isModLoaded("tclayer");
     }
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
     public List<String> getMixins() { return null; }

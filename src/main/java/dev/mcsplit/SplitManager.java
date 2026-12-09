@@ -42,14 +42,17 @@ public final class SplitManager {
             Path file = file(id);
             if (Files.exists(file)) {
                 try {
-                    NbtCompound data = NbtIo.readCompressed(file, NbtSizeTracker.of(16L * 1024 * 1024));
+                    NbtCompound data;
+                    try (var input = new java.io.DataInputStream(new java.io.BufferedInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(file))))) {
+                        data = NbtIo.read(input, new NbtTagSizeTracker(16L * 1024 * 1024));
+                    }
                     NbtList list = data.getList("Bodies", NbtElement.COMPOUND_TYPE);
                     for (int i = 0; i < Math.min(list.size(), MAX_BODIES); i++) {
                         NbtCompound s = list.getCompound(i);
                         g.slots.add(new Slot(s.getString("Name"), s.getCompound("State")));
                     }
-                    g.count = Math.clamp(data.getInt("Count"), 1, Math.max(1, g.slots.size()));
-                    g.active = Math.clamp(data.getInt("Active"), 0, g.count - 1);
+                    g.count = net.minecraft.util.math.MathHelper.clamp(data.getInt("Count"), 1, Math.max(1, g.slots.size()));
+                    g.active = net.minecraft.util.math.MathHelper.clamp(data.getInt("Active"), 0, g.count - 1);
                     g.vulnerable = data.getBoolean("Vulnerable");
                 } catch (Exception e) { throw new IllegalStateException("Cannot read MCSplit data; original file preserved", e); }
             }
@@ -170,12 +173,17 @@ public final class SplitManager {
                 if (body == null) continue;
                 body.playerTick();
                 if (!body.isAlive() && body.deathTime >= 20) {
-                    var respawn = body.getRespawnTarget(false, net.minecraft.world.TeleportTarget.NO_OP);
-                    IdlePlayer fresh = new IdlePlayer(server, respawn.world(), profile(owner, i, slot.name));
+                    ServerWorld respawnWorld = server.getWorld(body.getSpawnPointDimension());
+                    var spawnPos = body.getSpawnPointPosition();
+                    var respawn = respawnWorld == null || spawnPos == null ? Optional.<net.minecraft.util.math.Vec3d>empty()
+                        : net.minecraft.entity.player.PlayerEntity.findRespawnPosition(respawnWorld, spawnPos, body.getSpawnAngle(), body.isSpawnForced(), false);
+                    boolean validSpawn = respawn.isPresent();
+                    if (!validSpawn) respawnWorld = server.getOverworld();
+                    var pos = respawn.orElseGet(() -> net.minecraft.util.math.Vec3d.ofBottomCenter(server.getOverworld().getSpawnPos()).add(0, 0.1, 0));
+                    IdlePlayer fresh = new IdlePlayer(server, respawnWorld, profile(owner, i, slot.name));
                     fresh.copyFrom(body, false);
-                    if (!respawn.missingRespawnBlock()) fresh.setSpawnPointFrom(body);
-                    var pos = respawn.pos();
-                    fresh.refreshPositionAndAngles(pos.x, pos.y, pos.z, respawn.yaw(), respawn.pitch());
+                    if (validSpawn) fresh.setSpawnPoint(respawnWorld.getRegistryKey(), spawnPos, body.getSpawnAngle(), body.isSpawnForced(), false);
+                    fresh.refreshPositionAndAngles(pos.x, pos.y, pos.z, body.getSpawnAngle(), 0);
                     remove(slot);
                     slot.state = BodyState.capture(fresh);
                     spawn(owner, g, i);
@@ -212,7 +220,7 @@ public final class SplitManager {
         try {
             Path path = file(owner.getUuid()); Files.createDirectories(path.getParent());
             Path temp = path.resolveSibling(path.getFileName() + ".tmp");
-            NbtIo.writeCompressed(data, temp);
+            NbtIo.writeCompressed(data, temp.toFile());
             if (Files.exists(path)) Files.copy(path, path.resolveSibling(path.getFileName() + ".bak"), StandardCopyOption.REPLACE_EXISTING);
             try { Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
             catch (AtomicMoveNotSupportedException e) { Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING); }
@@ -232,6 +240,6 @@ public final class SplitManager {
         JsonArray names = new JsonArray();
         for (int i = 0; i < g.count; i++) names.add(g.slots.get(i).name);
         json.add("names", names);
-        ServerPlayNetworking.send(owner, new Protocol.Status(json.toString()));
+        ServerPlayNetworking.send(owner, Protocol.Status.ID, new Protocol.Status(json.toString()).buffer());
     }
 }
