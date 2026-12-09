@@ -18,7 +18,7 @@ with zipfile.ZipFile(MOD) as jar:
     assert metadata["version"] == VERSION
     assert metadata["authors"] == ["O_O"]
     assert jar.read(metadata["icon"]) == (ROOT / "icon.png").read_bytes()
-    assert not any("SmokeTest" in p or "EquipmentTest" in p for p in jar.namelist())
+    assert not any(any(test in p for test in ("SmokeTest", "EquipmentTest", "TrinketsTest")) for p in jar.namelist())
     assert b"method_20543" in jar.read("dev/mcsplit/mixin/GameMenuScreenMixin.class")
     assert b"method_1466" in jar.read("dev/mcsplit/mixin/KeyboardMixin.class")
 

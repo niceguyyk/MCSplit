@@ -1,4 +1,4 @@
-param([switch]$SmokeTest, [switch]$Accessories, [switch]$Curios)
+param([switch]$SmokeTest, [switch]$Accessories, [switch]$Curios, [switch]$Trinkets)
 $ErrorActionPreference = 'Stop'
 $previousJava = $env:JAVA_HOME
 try {
@@ -18,6 +18,7 @@ try {
         $options = @('--no-daemon')
         if ($Accessories) { $options += '-PcompatAccessories' }
         if ($Curios) { $options += '-PcompatCurios' }
+        if ($Trinkets) { $options += '-PcompatTrinkets' }
         & .\gradlew.bat @tasks @options
         if ($LASTEXITCODE -ne 0) { throw "Gradle failed with exit code $LASTEXITCODE" }
         if ($SmokeTest) {

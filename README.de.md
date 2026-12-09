@@ -1,15 +1,15 @@
-# MCSplit 1.0.0 — Fabric 1.21.1
+# MCSplit 1.0.1 — Fabric 1.21.1
 
 **Author: O_O**
 
-Control up to 8 persistent player bodies with one Minecraft account. Switch instantly with Right Alt, keep separate inventories, positions and equipment, and configure everything from the pause menu. Supports Accessories and Curios Fabric. Requires Fabric 1.21.1; multiplayer servers need the mod too.
+Control up to 8 persistent player bodies with one Minecraft account. Switch instantly with Right Alt, keep separate inventories, positions and equipment, and configure everything from the pause menu. Supports Accessories, Curios Fabric and Trinkets. Requires Fabric 1.21.1; multiplayer servers need the mod too.
 
 Eine Mod für mehrere Spielfiguren mit einem angemeldeten Minecraft-Account.
 
 ## Installation
 
 1. Minecraft **Java Edition 1.21.1**, **Java 21** und [Fabric Loader](https://fabricmc.net/use/installer/) **0.16.14 oder neuer** installieren.
-2. `mcsplit-1.0.0.jar` und `fabric-api-0.116.6+1.21.1.jar` aus dem Release-Paket in den `mods`-Ordner legen.
+2. `mcsplit-1.0.1.jar` und eine passende Fabric-API-JAR in den `mods`-Ordner legen.
 3. Für Multiplayer müssen **beide JARs auch auf dem Fabric-Server** installiert sein. Andere Spieler benötigen MCSplit nur, wenn sie selbst Figuren verwalten möchten. Installierte Ausrüstungsmods benötigen weiterhin ihre üblichen Client- und Server-Abhängigkeiten.
 4. Für Einzelspieler reicht die Installation im eigenen Client. Der integrierte Server übernimmt die Figuren.
 
@@ -41,17 +41,20 @@ Spieler mit bereits gespeicherten Gruppen werden beim Beitritt wiederhergestellt
 
 Kein Support für beliebige Vanilla-/Paper-Server ohne diese Mod. Kompatibilität mit anderen Mods für Inventare, Attribute, Spieleridentität, Respawn oder zusätzliche Dimensionen muss separat geprüft werden. Weitere, hier nicht genannte Mod-Inventare und Fähigkeiten werden nicht automatisch übertragen.
 
-## Accessories und Curios Fabric (ab 0.1.2)
+## Accessories, Curios Fabric und Trinkets
 
 Die Zusatzslots werden pro Figur gespeichert: funktionale Ausrüstung, Kosmetikslots, Item-Komponenten, Slot-Erweiterungen und Sichtbarkeitseinstellungen. Beim Wechsel wird die vorherige Ausrüstung über die Lifecycle-Hooks der jeweiligen Mod abgelegt, der Zielzustand geladen und vollständig synchronisiert. Auch ein leerer Zielzustand leert die Zusatzslots. Die Mods sind optional und werden nicht in MCSplit eingebettet.
 
+Trinkets-Slots werden pro Figur gespeichert, einschlie�lich Item-Komponenten, Slot-Erweiterungen und Ausr�stungsattributen. �ltere Zust�nde laden Trinkets-Daten aus Cardinal Components. Beim Accessories Trinkets Compatibility Layer �bernimmt die Accessories-Integration die gespeicherten Slots.
+
 Getestete Versionen:
 
+- **Trinkets 3.10.0** mit der darin enthaltenen **Cardinal Components API 6.1.0**.
 - **Accessories 1.1.0-beta.54+1.21.1**, Fabric-Ausgabe, mit **owo-lib 0.12.15.4+1.21**.
 - **Curios Fabric 9.7.1+1.21.1** mit **Gemini 1.0.6** und **Fabric Loader 0.19.5**.
-- Bei gemeinsamer Installation verwaltet Curios Fabric die Ausrüstung. MCSplit speichert dann diesen gemeinsamen Bestand inklusive importierter Accessories-Slots einmal, um doppelte Inventare zu vermeiden. Getestet wird der gemeinsame Curios-Bestand, den dessen Inventarmenü benutzt. Bei direktem Beschreiben über die Accessories-API wurde in der Curios-Fabric-9.7.1-Bridge eine ClassCastException festgestellt; diese allgemeine Bridge-Inkompatibilität zwischen den Drittmods wird durch MCSplit nicht behoben.
+- Bei gemeinsamer Installation verwaltet Curios Fabric die Ausrüstung. MCSplit speichert dann diesen gemeinsamen Bestand inklusive importierter Accessories- und Trinkets-Slots einmal, um doppelte Inventare zu vermeiden. Getestet wird der gemeinsame Curios-Bestand, den dessen Inventarmenü benutzt. Bei direktem Beschreiben über die Accessories-API wurde in der Curios-Fabric-9.7.1-Bridge eine ClassCastException festgestellt; diese allgemeine Bridge-Inkompatibilität zwischen den Drittmods wird durch MCSplit nicht behoben.
 
-Das ist die Fabric-Implementierung von Curios. Forge-/NeoForge-JARs können in dieser Fabric-Mod nicht geladen werden. Die Ausrüstungsmods und ihre Abhängigkeiten wie bisher im Modpack belassen; für den Fix nur die alte MCSplit-JAR durch 1.0.0 ersetzen (auch auf dem Server).
+Das ist die Fabric-Implementierung von Curios. Forge-/NeoForge-JARs können in dieser Fabric-Mod nicht geladen werden. Die Ausrüstungsmods und ihre Abhängigkeiten wie bisher im Modpack belassen; für den Fix nur die alte MCSplit-JAR durch 1.0.1 ersetzen (auch auf dem Server).
 
 Ältere MCSplit-Spielerzustände werden aus den darin gespeicherten Accessories-Attachments bzw. Curios-Komponenten eingelesen. Bereits durch ältere Versionen verursachte Ausrüstungskopien werden nicht automatisch gelöscht. Das nachträgliche Wechseln des Ausrüstungs-Backends durch Hinzufügen oder Entfernen von Curios ist keine getestete Datenmigration.
 
@@ -72,7 +75,7 @@ Dateien werden über eine temporäre Datei ersetzt. Die aktive Figur wird weiter
 .\build.ps1
 ```
 
-Der Helfer sucht ein JDK 25 für Gradle (auch unter `.tools/jdk-25*`). Zusätzlich muss JDK 21 als Minecraft-Toolchain installiert sein. Alternativ `JAVA_HOME` auf JDK 25 setzen und `./gradlew.bat build` ausführen. Gradle Wrapper 9.7.0 und Loom 1.18.4 werden verwendet, da die aktuellen Curios-Bibliotheken diese Build-Werkzeuge voraussetzen. Die fertige Mod läuft weiterhin unter Java 21. Internetzugriff wird für den ersten Build benötigt. Ergebnis: `build/libs/mcsplit-1.0.0.jar`. Die Datei mit `-sources` ist nur Quellcode und gehört nicht in den Mods-Ordner.
+Der Helfer sucht ein JDK 25 für Gradle (auch unter `.tools/jdk-25*`). Zusätzlich muss JDK 21 als Minecraft-Toolchain installiert sein. Alternativ `JAVA_HOME` auf JDK 25 setzen und `./gradlew.bat build` ausführen. Gradle Wrapper 9.7.0 und Loom 1.18.4 werden verwendet, da die aktuellen Curios-Bibliotheken diese Build-Werkzeuge voraussetzen. Die fertige Mod läuft weiterhin unter Java 21. Internetzugriff wird für den ersten Build benötigt. Ergebnis: `build/libs/mcsplit-1.0.1.jar`. Die Datei mit `-sources` ist nur Quellcode und gehört nicht in den Mods-Ordner.
 
 ## Prüfen
 

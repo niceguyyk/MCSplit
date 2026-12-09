@@ -24,6 +24,14 @@ jobs:
             flags: '-PcompatAccessories'
           - name: curios
             flags: '-PcompatCurios'
+          - name: trinkets
+            flags: '-PcompatTrinkets'
+          - name: trinkets-accessories
+            flags: '-PcompatTrinkets -PcompatAccessories'
+          - name: trinkets-curios
+            flags: '-PcompatTrinkets -PcompatCurios'
+          - name: all
+            flags: '-PcompatTrinkets -PcompatAccessories -PcompatCurios'
           - name: both
             flags: '-PcompatAccessories -PcompatCurios'
     name: Server tests (${{ matrix.name }})

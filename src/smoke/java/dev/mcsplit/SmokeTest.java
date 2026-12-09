@@ -20,6 +20,7 @@ public final class SmokeTest implements ModInitializer {
     private static void check(boolean ok, String message) { if (!ok) throw new AssertionError(message); }
     @Override public void onInitialize() {
         if (!Boolean.getBoolean("mcsplit.smoke")) return;
+        EquipmentTest.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> server.execute(() -> run(server)));
     }
     private void run(MinecraftServer server) {
@@ -40,6 +41,7 @@ public final class SmokeTest implements ModInitializer {
             owner.getHungerManager().setFoodLevel(9);
             owner.setExperienceLevel(12);
             EquipmentTest.equip(owner, Items.DIAMOND, Items.EMERALD);
+            EquipmentTest.check(owner, Items.DIAMOND, Items.EMERALD);
             NbtCompound legacy = BodyState.capture(owner);
             legacy.remove("MCSplitEquipment");
             BodyState.apply(owner, legacy);
@@ -79,7 +81,7 @@ public final class SmokeTest implements ModInitializer {
                         manager.leave(owner);
                         server.getPlayerManager().getPlayerList().remove(owner);
                         owner.getServerWorld().removePlayer(owner, net.minecraft.entity.Entity.RemovalReason.DISCARDED);
-                        Files.writeString(java.nio.file.Path.of("smoke-result.txt"), "PASS: world entities, inventory isolation, ender chests, health, hunger, experience, dimension switching, persistence, logout cleanup; equipment backend=" + (EquipmentTest.curios() ? "Curios Fabric" : EquipmentTest.accessories() ? "Accessories" : "none") + " (functional/cosmetic slots, item components, render flags, empty bodies, save/reload)\n");
+                        Files.writeString(java.nio.file.Path.of("smoke-result.txt"), "PASS: world entities, inventory isolation, ender chests, health, hunger, experience, dimension switching, persistence, logout cleanup; equipment backend=" + (EquipmentTest.curios() ? "Curios Fabric" : EquipmentTest.accessories() ? "Accessories" : "none") + (EquipmentTest.trinkets() ? " + Trinkets" : "") + " (functional/cosmetic slots, item components, render flags, empty bodies, save/reload)\n");
                         System.out.println("MCSPLIT_SMOKE_PASS");
                         server.stop(false);
                     });

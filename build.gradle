@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '1.0.0'
+version = '1.0.1'
 group = 'dev.mcsplit'
 base { archivesName = 'mcsplit' }
 repositories {
@@ -11,6 +11,7 @@ repositories {
     maven { url = 'https://api.modrinth.com/maven' }
     maven { url = 'https://maven.wispforest.io/releases/' }
     maven { url = 'https://www.cursemaven.com' }
+    maven { url = 'https://maven.ladysnake.org/releases' }
 }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
@@ -22,6 +23,14 @@ dependencies {
     compileOnly 'io.wispforest:endec:0.1.5.1'
     modCompileOnly 'curse.maven:curios-refabric-1744393:9786652'
     modCompileOnly 'curse.maven:geminilib-1758873:9786101'
+    modCompileOnly 'maven.modrinth:trinkets:JagCscwi'
+    modCompileOnly 'org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0'
+    modCompileOnly 'org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.0'
+    if (project.hasProperty('compatTrinkets')) {
+        modRuntimeOnly 'maven.modrinth:trinkets:JagCscwi'
+        modRuntimeOnly 'org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0'
+        modRuntimeOnly 'org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.0'
+    }
     if (project.hasProperty('compatAccessories')) {
         runtimeOnly 'io.wispforest:endec:0.1.5.1'
         runtimeOnly 'io.wispforest.endec:netty:0.1.2'
@@ -39,6 +48,7 @@ dependencies {
     }
 }
 loom {
+    interfaceInjection.enableDependencyInterfaceInjection = false
     splitEnvironmentSourceSets()
     mods { mcsplit { sourceSet sourceSets.main; sourceSet sourceSets.client } }
     runs {
